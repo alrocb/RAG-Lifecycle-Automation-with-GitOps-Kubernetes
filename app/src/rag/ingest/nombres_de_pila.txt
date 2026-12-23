@@ -1,7 +1,7 @@
 # Nombres de pila frecuentes en España y Latinoamérica. Una entidad que spaCy marca como
 # persona solo se anonimiza si contiene uno de ellos: en transcripciones automáticas spaCy
 # marca como persona muchas palabras que no lo son. Sin distinguir mayúsculas ni tildes.
-# Se excluyen los que también son palabras corrientes (dan, leo, domingo, julio...).
+# Se excluyen los que también son palabras corrientes (dan, leo, marco, domingo, julio...).
 Aarón
 Abel
 Abraham
@@ -186,8 +186,6 @@ Manuela
 Marc
 Marcela
 Marcelo
-Marco
-Marcos
 Margarita
 Mariana
 Mariano

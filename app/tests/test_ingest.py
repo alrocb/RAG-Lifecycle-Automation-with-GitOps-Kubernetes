@@ -78,6 +78,16 @@ def test_anonymize_replaces_capitalized_given_names_without_spacy():
     assert anonymize("Tema 3 Jesús F. Rodríguez-Aragón Universidad", []) == "Tema 3 [PERSONA] Universidad"
 
 
+def test_anonymize_keeps_common_words_and_published_authors():
+    text = "Tema 3: Marco Ágil Scrum. Según Martin Fowler, los Marcos de referencia ayudan."
+    assert anonymize(text, []) == text
+
+
+def test_anonymize_removes_emails_but_keeps_code_examples():
+    text = "Escribe a eva.r@unir.net. git clone git@github.com:x/y; you@example.com; actions/checkout@v4"
+    assert anonymize(text, []) == text.replace("eva.r@unir.net", "[CORREO]")
+
+
 def test_anonymize_detects_unknown_names_but_keeps_tools(monkeypatch):
     monkeypatch.setattr(settings, "ner_model", "es_core_news_md")
     try:

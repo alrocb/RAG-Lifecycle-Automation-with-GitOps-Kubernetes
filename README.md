@@ -48,9 +48,9 @@ Variables de entorno de la API y la ingesta:
 | `EMBED_MODEL` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | Modelo de embeddings |
 | `RERANK_MODEL` / `RERANK_MIN_SCORE` | vacío = sin reordenación / `-3` | Reordenación opcional (p. ej. `BAAI/bge-reranker-v2-m3-int8`) y umbral de relevancia |
 | `LLM_MAX_TOKENS` | `4096` | Tope de tokens por respuesta: acota el coste |
-| `CANDIDATES` / `RERANK_MAX_CHARS` / `TOP_K` / `MAX_HISTORY` | `12` / `400` / `12` / `6` | Ajustes de la búsqueda y del historial |
+| `CANDIDATES` / `RERANK_MAX_CHARS` / `TOP_K` / `MAX_HISTORY` | `15` / `400` / `15` / `6` | Ajustes de la búsqueda y del historial |
 | `NER_MODEL` | `es_core_news_md` | Detección de nombres (vacío = desactivada) |
-| `NAMES_FILE` | — | Fichero con nombres concretos a anonimizar |
+| `NAMES_FILE` | — | Fichero con nombres concretos a anonimizar, uno por línea |
 | `MATERIALS_BUCKET` | — | Bucket S3 del que la ingesta descarga los materiales |
 | `MOCK_LATENCY_SECONDS` / `MOCK_TOKEN_SECONDS` (mock-llm) | `0.5` / `0.02` | Latencia simulada |
 

@@ -28,6 +28,7 @@ def queries(monkeypatch):
     monkeypatch.setattr(settings, "api_key", "secret")
     monkeypatch.setattr(api.retrieval, "search", lambda _, query, __: seen.append(query) or [HIT])
     monkeypatch.setattr(api.retrieval, "rerank_hits", lambda _, hits: hits)
+    monkeypatch.setattr(api.retrieval, "add_opening", lambda *args: args[-1])
     monkeypatch.setattr(api.retrieval, "documents", lambda *_: {"devops": ["clase-01.vtt"]})
     monkeypatch.setattr(api.llm, "answer", lambda *_: ("El 15 de noviembre [1].", Usage(120, 8)))
     monkeypatch.setattr(api.llm, "stream", lambda *_: iter(["El 15 ", "de noviembre [1].", Usage(120, 8)]))
@@ -73,7 +74,7 @@ def test_follow_up_question_searches_with_previous_question(client, queries):
         {"role": "assistant", "content": "Consiste en montar un pipeline [1]."},
     ]
     client.post("/ask", json={"question": "¿Cuándo se entrega?", "history": history}, headers=HEADERS)
-    assert queries == ["Actividad 1 de DevOps ¿Cuándo se entrega?"]
+    assert queries == [["¿Cuándo se entrega?", "Actividad 1 de DevOps ¿Cuándo se entrega?"]]
 
 
 def test_metrics_exposes_tokens(client):

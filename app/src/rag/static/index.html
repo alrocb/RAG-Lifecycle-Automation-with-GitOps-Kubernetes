@@ -39,7 +39,16 @@
   .empty { color: var(--muted); text-align: center; margin-top: 15vh; }
   .msg { padding: 12px 14px; border-radius: 12px; white-space: pre-wrap; word-wrap: break-word; }
   .msg.user { background: var(--user); align-self: flex-end; max-width: 85%; }
-  .msg.assistant { background: var(--surface); border: 1px solid var(--border); }
+  .msg.assistant { background: var(--surface); border: 1px solid var(--border); white-space: normal; }
+  .msg p { margin: 0 0 10px; }
+  .msg h3 { font-size: 1em; margin: 14px 0 6px; }
+  .msg .item { display: flex; gap: 8px; margin-bottom: 5px; }
+  .msg .item > span { min-width: 16px; text-align: right; color: var(--muted); }
+  .msg .item + p, .msg .table + p { margin-top: 12px; }
+  .msg .table { overflow-x: auto; margin: 6px 0 10px; }
+  .msg table { border-collapse: collapse; font-size: .95em; }
+  .msg th, .msg td { border: 1px solid var(--border); padding: 5px 9px; text-align: left; vertical-align: top; }
+  .msg pre { overflow-x: auto; padding: 10px; border: 1px solid var(--border); border-radius: 8px; }
   .msg.error { color: var(--error); }
   .cite { color: var(--accent); font-weight: 600; font-size: .8em; vertical-align: super; }
   .sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);
@@ -98,11 +107,50 @@ function escapeHtml(text) {
   return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
-function render(text) {
+function renderInline(text) {
   return escapeHtml(text)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\[(\d+)\]/g, '<span class="cite">[$1]</span>');
+}
+
+// Markdown que usa el LLM: títulos, listas, tablas, bloques de código y párrafos.
+function render(text) {
+  const lines = text.split("\n");
+  const cells = (line) => line.trim().replace(/^\||\|$/g, "").split("|").map((c) => renderInline(c.trim()));
+  const isRow = (line) => /^\s*\|/.test(line ?? "");
+  const item = /^(\s*)([-*]|\d+\.)\s+(.*)/;
+  let html = "", i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    const heading = line.match(/^#{1,6}\s+(.*)/);
+    if (/^\s*```/.test(line)) {
+      const code = [];
+      while (++i < lines.length && !/^\s*```/.test(lines[i])) code.push(lines[i]);
+      html += `<pre><code>${escapeHtml(code.join("\n"))}</code></pre>`;
+      i++;
+    } else if (heading) {
+      html += `<h3>${renderInline(heading[1])}</h3>`;
+      i++;
+    } else if (isRow(line)) {
+      let tag = "th", rows = "";
+      for (; isRow(lines[i]); i++) {
+        if (/^[\s|:-]+$/.test(lines[i])) continue;  // línea de separación de la cabecera
+        rows += `<tr>${cells(lines[i]).map((c) => `<${tag}>${c}</${tag}>`).join("")}</tr>`;
+        tag = "td";
+      }
+      html += `<div class="table"><table>${rows}</table></div>`;
+    } else if (item.test(line)) {
+      for (let m; (m = (lines[i] ?? "").match(item)); i++) {
+        const mark = /\d/.test(m[2]) ? m[2] : "•";
+        html += `<div class="item" style="margin-left:${Math.min(m[1].length, 8) * 8}px"><span>${mark}</span><div>${renderInline(m[3])}</div></div>`;
+      }
+    } else {
+      if (line.trim()) html += `<p>${renderInline(line)}</p>`;
+      i++;
+    }
+  }
+  return html;
 }
 
 function addMessage(role, text = "") {

@@ -13,6 +13,9 @@ containers:
         value: {{ .root.Values.ingest.bucket | quote }}
       - name: AWS_REGION
         value: {{ .root.Values.ingest.region | quote }}
+      # Nombres que la detección automática no reconoce: van en el bucket privado, nunca en Git.
+      - name: NAMES_FILE
+        value: /data/nombres.txt
     volumeMounts:
       - name: data
         mountPath: /data

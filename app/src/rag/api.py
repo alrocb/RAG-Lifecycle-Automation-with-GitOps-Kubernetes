@@ -48,13 +48,17 @@ def check_api_key(x_api_key: str | None = Header(default=None)) -> None:
 
 
 def retrieve(request: AskRequest) -> list[ScoredPoint]:
-    # En preguntas de seguimiento ("¿y cuándo se entrega?") se busca también con la anterior.
+    # Una pregunta de seguimiento puede entenderse sola ("¿y el tema 4?") o no ("¿y cuándo se
+    # entrega?"): se busca tal cual y también unida a la anterior.
     previous = [m.content for m in request.history if m.role == "user"]
-    query = f"{previous[-1]} {request.question}" if previous else request.question
+    queries = [request.question]
+    if previous:
+        queries.append(f"{previous[-1]} {request.question}")
     with LATENCY.labels("retrieval").time():
-        hits = retrieval.search(qdrant, query, request.subject)
+        hits = retrieval.search(qdrant, queries, request.subject)
     with LATENCY.labels("rerank").time():
-        return retrieval.rerank_hits(query, hits)
+        hits = retrieval.rerank_hits(queries[-1], hits)
+    return retrieval.add_opening(qdrant, request.question, request.subject, hits)
 
 
 def to_sources(hits: list[ScoredPoint]) -> list[dict]:

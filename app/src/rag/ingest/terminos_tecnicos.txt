@@ -108,3 +108,9 @@ Vault
 Velero
 Weaviate
 Zabbix
+# Autores publicados que citan los materiales.
+David Anderson
+David J. Anderson
+David Farley
+John Wiley
+Martin Fowler

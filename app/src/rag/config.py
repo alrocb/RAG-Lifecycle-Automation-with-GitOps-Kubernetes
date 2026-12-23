@@ -26,9 +26,10 @@ class Settings(BaseSettings):
 
     # Si está vacía no se exige clave (solo para desarrollo local).
     api_key: str = ""
-    candidates: int = 12  # fragmentos que devuelve la búsqueda híbrida
+    candidates: int = 15  # fragmentos que devuelve la búsqueda híbrida
     rerank_max_chars: int = 400  # texto de cada candidato que ve el reranker
-    top_k: int = 12  # fragmentos que llegan al LLM
+    top_k: int = 15  # fragmentos de la búsqueda que llegan al LLM
+    opening_size: int = 5  # fragmentos del comienzo del documento principal que se añaden
     max_history: int = 6  # mensajes previos de la conversación que se envían al LLM
 
     data_dir: str = "data"

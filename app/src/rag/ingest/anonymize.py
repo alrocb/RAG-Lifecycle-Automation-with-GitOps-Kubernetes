@@ -1,4 +1,4 @@
-"""Anonimización de nombres propios (RF2), en tres capas:
+"""Anonimización de nombres propios y correos (RF2). Los nombres, en tres capas:
 
 1. Etiquetas de voz de VTT: <v Nombre Apellido>texto</v>
 2. Nombres de persona detectados por spaCy (NER), sin necesidad de conocerlos. En transcripciones
@@ -18,6 +18,8 @@ from pathlib import Path
 from rag.config import settings
 
 PLACEHOLDER = "[PERSONA]"
+# Correos reales, no los de los ejemplos de código (you@example.com, git@github.com, user@host.local).
+EMAIL = re.compile(r"\b(?!git@)[\w.+-]+@(?!example\.)(?:[\w-]+\.)+(?!local\b)[A-Za-z]{2,}\b")
 VOICE_TAG = re.compile(r"</?v(?:\s[^>]*)?>")
 # Nombre seguido de hasta 2 apellidos o iniciales: "Jesús F. Rodríguez-Aragón", "Ana Pérez Martínez".
 CAPITALIZED = re.compile(r"\b[A-ZÁÉÍÓÚÑÜ]\w+(?:\s+(?:[A-ZÁÉÍÓÚÑÜ][\w-]+|[A-ZÁÉÍÓÚÑÜ]\.)){0,2}")
@@ -56,21 +58,21 @@ def _replace_name_and_surnames(match: re.Match) -> str:
     """'Hola Jesús F. Rodríguez' -> 'Hola [PERSONA]': desde el nombre de pila hasta el final."""
     words = match.group().split()
     for i, word in enumerate(words):
-        if is_person(word):
+        if is_person(word) and is_person(" ".join(words[i:])):
             return " ".join([*words[:i], PLACEHOLDER])
     return match.group()
 
 
 def load_names(path: str | None) -> list[str]:
     """Lista de nombres a anonimizar, uno por línea. El fichero no se versiona."""
-    if not path:
+    if not path or not Path(path).exists():
         return []
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     return [line.strip() for line in lines if line.strip()]
 
 
 def anonymize(text: str, names: list[str]) -> str:
-    text = VOICE_TAG.sub("", text)
+    text = EMAIL.sub("[CORREO]", VOICE_TAG.sub("", text))
     if settings.ner_model:
         people = [e for e in _nlp()(text).ents if e.label_ == "PER" and is_person(e.text)]
         for entity in reversed(people):  # de atrás adelante para no desplazar las posiciones

@@ -8,16 +8,25 @@ from rag.config import settings
 
 client = OpenAI(base_url=settings.llm_base_url, api_key=settings.llm_api_key)
 
-SYSTEM_PROMPT = (
-    "Eres un asistente que responde preguntas sobre los materiales del máster. "
-    "Responde en español, de forma directa y breve, usando solo los fragmentos proporcionados. "
-    "Cita cada dato con su número entre corchetes, uno por corchete, por ejemplo [1][3]. "
-    "Quien pregunta no ve los fragmentos: llámalos «los materiales». "
-    "Salen de una búsqueda automática: ignora los que no vengan al caso. "
-    "Si la respuesta no está en ellos, dilo. "
-    "Para saber qué temas, clases o actividades hay, usa además la lista de documentos de cada "
-    "asignatura; esa lista no se cita, y un título no basta para explicar el contenido de un documento."
-)
+SYSTEM_PROMPT = """\
+Eres el asistente de un máster: ayudas a estudiar con los materiales de sus asignaturas.
+
+Recibes extractos numerados de los materiales, elegidos por una búsqueda automática, y la lista de \
+documentos de cada asignatura. Responde en español solo con esa información:
+- Empieza por la respuesta y desarróllala: explica las ideas, no solo las menciones, y añade los \
+ejemplos que den los materiales. Usa listas o una tabla cuando ayuden a leerla.
+- Si preguntan de qué trata un tema, da una visión completa a partir de su índice y sus objetivos, y \
+después explica lo más importante.
+- Cita cada dato con el número de su extracto, uno por corchete, por ejemplo [1][3]. La lista de \
+documentos no se cita; sirve para saber qué temas, clases y actividades hay.
+- Ignora los extractos que no vengan al caso, sin comentarlo.
+- Las clases están transcritas automáticamente: corrige los términos mal transcritos.
+- [PERSONA] y [CORREO] son datos ocultos por privacidad: redacta la frase sin ellos.
+- Si solo hay parte de la respuesta, da esa parte y di en una frase final qué falta. Si no hay nada, \
+dilo y propón una pregunta relacionada que sí se pueda responder. No inventes ni \
+pidas que te pasen materiales.
+- Quien pregunta no ve los extractos: habla siempre de «los materiales».
+"""
 
 
 class Usage(NamedTuple):
@@ -38,7 +47,7 @@ def build_messages(
     return [
         {"role": "system", "content": f"{SYSTEM_PROMPT}\n\nDocumentos disponibles:\n{catalog}"},
         *previous[-settings.max_history :],
-        {"role": "user", "content": f"Fragmentos:\n{context}\n\nPregunta: {question}"},
+        {"role": "user", "content": f"Materiales:\n{context}\n\nPregunta: {question}"},
     ]
 
 
