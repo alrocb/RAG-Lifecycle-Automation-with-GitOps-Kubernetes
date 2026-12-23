@@ -2,7 +2,7 @@
 name = "rag"
 version = "0.1.0"
 requires-python = ">=3.12"
-# Versiones exactas: las que resolvía pip el 20/11/2026, fecha de la imagen desplegada.
+# Versiones exactas (builds reproducibles): las que resolvía pip el 20/11/2026, fecha de la imagen desplegada.
 dependencies = [
     "fastapi==0.165.0",
     "uvicorn[standard]==0.54.0",

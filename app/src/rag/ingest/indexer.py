@@ -76,7 +76,9 @@ def reindex(client: QdrantClient, payloads: list[dict], alias: str) -> str:
         # BM25: Qdrant calcula el IDF sobre la colección.
         sparse_vectors_config={"bm25": SparseVectorParams(modifier=Modifier.IDF)},
     )
-    client.create_payload_index(name, "subject", field_schema=PayloadSchemaType.KEYWORD)
+    # Índices para filtrar por asignatura y para listar los documentos.
+    for field in ("subject", "source"):
+        client.create_payload_index(name, field, field_schema=PayloadSchemaType.KEYWORD)
     client.upload_points(
         name,
         points=[

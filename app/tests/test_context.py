@@ -9,7 +9,9 @@ from rag.context import title, with_context
         ("mudevops05_act1 (1).docx", "mudevops05 actividad 1"),
         ("mudevopsact03.docx", "mudevops actividad 3"),
         ("act3mod.docx", "actividad 3mod"),
-        ("tema5 (2).pdf", "tema5"),
+        ("tema5 (2).pdf", "tema 5"),
+        ("Tema10_GP_Evolucion.pdf", "Tema 10 GP Evolucion"),
+        ("Tema_10_APM.pdf", "Tema 10 APM"),
         ("537764.vtt", "537764"),
     ],
 )

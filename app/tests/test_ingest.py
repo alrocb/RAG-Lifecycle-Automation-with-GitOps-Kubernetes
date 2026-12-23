@@ -40,7 +40,8 @@ def test_parse_docx_groups_by_heading_and_reads_tables(tmp_path):
     sections = parse_docx(path)
     assert [s.location for s in sections] == ["inicio", "Objetivos", "tabla 1"]
     assert "Montar un pipeline" in sections[1].text
-    assert sections[2].text == "Criterio | Puntos"
+    # La tabla lleva delante el párrafo anterior: sin él no se sabría de qué es.
+    assert sections[2].text == "Montar un pipeline de CI.\nCriterio | Puntos"
 
 
 def test_load_documents_skips_broken_files(tmp_path):

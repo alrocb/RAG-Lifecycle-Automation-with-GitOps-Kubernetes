@@ -14,12 +14,14 @@ from rag.context import with_context
 from rag.embeddings import embed, embed_sparse, rerank
 
 
+def by_subject(subject: str) -> Filter:
+    return Filter(must=[FieldCondition(key="subject", match=MatchValue(value=subject))])
+
+
 def search(client: QdrantClient, query: str, subject: str | None = None) -> list[ScoredPoint]:
     """Búsqueda híbrida: semántica (densa) + palabras exactas (BM25), fusionadas con RRF."""
     # Siempre se consulta el alias, nunca la colección física: así la reindexación no corta el servicio.
-    query_filter = None
-    if subject:
-        query_filter = Filter(must=[FieldCondition(key="subject", match=MatchValue(value=subject))])
+    query_filter = by_subject(subject) if subject else None
     limit = settings.candidates
     return client.query_points(
         settings.collection_alias,
@@ -54,3 +56,14 @@ def rerank_hits(query: str, hits: list[ScoredPoint]) -> list[ScoredPoint]:
 def subjects(client: QdrantClient) -> list[str]:
     result = client.facet(settings.collection_alias, key="subject", limit=100)
     return sorted(hit.value for hit in result.hits)
+
+
+def documents(client: QdrantClient, subject: str | None = None) -> dict[str, list[str]]:
+    """Nombres de los documentos de cada asignatura (o solo de la indicada)."""
+    found = {}
+    for name in [subject] if subject else subjects(client):
+        result = client.facet(
+            settings.collection_alias, key="source", facet_filter=by_subject(name), limit=500
+        )
+        found[name] = sorted(hit.value for hit in result.hits)
+    return found

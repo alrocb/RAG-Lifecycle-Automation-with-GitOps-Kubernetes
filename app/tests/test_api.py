@@ -28,6 +28,7 @@ def queries(monkeypatch):
     monkeypatch.setattr(settings, "api_key", "secret")
     monkeypatch.setattr(api.retrieval, "search", lambda _, query, __: seen.append(query) or [HIT])
     monkeypatch.setattr(api.retrieval, "rerank_hits", lambda _, hits: hits)
+    monkeypatch.setattr(api.retrieval, "documents", lambda *_: {"devops": ["clase-01.vtt"]})
     monkeypatch.setattr(api.llm, "answer", lambda *_: ("El 15 de noviembre [1].", Usage(120, 8)))
     monkeypatch.setattr(api.llm, "stream", lambda *_: iter(["El 15 ", "de noviembre [1].", Usage(120, 8)]))
     return seen

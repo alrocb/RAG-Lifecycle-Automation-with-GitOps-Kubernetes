@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from docx import Document
+from docx.text.paragraph import Paragraph
 from pptx import Presentation
 from pypdf import PdfReader
 
@@ -75,10 +76,16 @@ def parse_docx(path: Path) -> list[Section]:
         texts.append(paragraph.text)
     if texts:
         sections.append(Section("\n".join(texts), heading))
-    # Las rúbricas y criterios de las actividades suelen estar en tablas.
-    for i, table in enumerate(document.tables, start=1):
-        rows = [" | ".join(cell.text.strip() for cell in row.cells) for row in table.rows]
-        sections.append(Section("\n".join(rows), f"tabla {i}"))
+    # Las rúbricas y criterios de las actividades suelen estar en tablas. Una tabla suelta no dice qué
+    # es: se le antepone el párrafo que la precede, que suele ser su título ("Rúbrica").
+    caption, number = "", 0
+    for block in document.iter_inner_content():
+        if isinstance(block, Paragraph):
+            caption = block.text.strip() or caption
+        else:
+            number += 1
+            rows = [" | ".join(cell.text.strip() for cell in row.cells) for row in block.rows]
+            sections.append(Section("\n".join([caption[:200], *rows]).strip(), f"tabla {number}"))
     return sections
 
 

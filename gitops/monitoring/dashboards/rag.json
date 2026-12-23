@@ -343,20 +343,11 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(rag_request_duration_seconds_bucket{stage=\"rerank\"}[$__rate_interval])))",
-          "legendFormat": "Reordenación"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
           "expr": "histogram_quantile(0.5, sum by (le) (rate(rag_request_duration_seconds_bucket{stage=\"llm\"}[$__rate_interval])))",
           "legendFormat": "LLM"
         },
         {
-          "refId": "C",
+          "refId": "B",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -386,21 +377,6 @@
           }
         },
         "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Reordenación"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#338ced"
-                }
-              }
-            ]
-          },
           {
             "matcher": {
               "id": "byName",

@@ -115,13 +115,14 @@ function addMessage(role, text = "") {
   return div;
 }
 
-function renderSources(div, sources) {
-  if (!sources.length) return;
-  const items = sources.map((s) => {
+// Solo las fuentes citadas en la respuesta, cada una con el número de su cita.
+function renderSources(div, sources, answer) {
+  const items = sources.flatMap((s, i) => {
+    if (!answer.includes(`[${i + 1}]`)) return [];
     const where = s.material_type === "vtt" ? `min ${s.location}` : s.location;
-    return `<li>${escapeHtml(s.subject)} · ${escapeHtml(s.source)} · ${escapeHtml(where)}</li>`;
+    return `<li value="${i + 1}">${escapeHtml(s.subject)} · ${escapeHtml(s.source)} · ${escapeHtml(where)}</li>`;
   });
-  div.insertAdjacentHTML("beforeend", `<div class="sources">Fuentes<ol>${items.join("")}</ol></div>`);
+  if (items.length) div.insertAdjacentHTML("beforeend", `<div class="sources">Fuentes<ol>${items.join("")}</ol></div>`);
 }
 
 async function ask(question) {
@@ -153,7 +154,7 @@ async function ask(question) {
       }
       div.scrollIntoView({ block: "end" });
     }
-    renderSources(div, sources);
+    renderSources(div, sources, answer);
     conversation.push({ role: "user", content: question }, { role: "assistant", content: answer });
   } catch (error) {
     div.classList.add("error");

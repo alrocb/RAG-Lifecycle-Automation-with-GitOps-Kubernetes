@@ -34,8 +34,8 @@ ingest:
   schedule: "0 4 * * *"
   suspend: false
   # Mismos modelos que la API más spaCy; en CPU, la ingesta es la carga más pesada del sistema.
-  # Pico medido: 2,95 GiB con lotes de 256 (20/11, t3.large). Con lotes de 32 debería quedar muy por
-  # debajo; el límite protege a la observabilidad y a la API, que comparten la máquina.
+  # Pico medido en la t3.large: 2,95 GiB con lotes de 256 fragmentos y 1,3 GiB con los de 32
+  # actuales; el límite protege a la observabilidad y a la API, que comparten la máquina.
   resources:
     requests:
       cpu: 500m
@@ -44,13 +44,10 @@ ingest:
       memory: 3Gi
 
 api:
-  # Fragmentos que se reordenan por pregunta (en local, 10). En las 2 vCPU de la t3.large,
-  # 10 tardan ~10 s y 5 ~4,4 s (medido el 20/11).
-  candidates: 5
-  # Los modelos de embeddings, BM25 y reranker ocupan ~1,5 GB en memoria.
+  # Los modelos de embeddings y BM25 ocupan ~0,8 GB en memoria.
   resources:
     requests:
       cpu: 250m
-      memory: 1536Mi
+      memory: 1Gi
     limits:
-      memory: 3Gi
+      memory: 2Gi

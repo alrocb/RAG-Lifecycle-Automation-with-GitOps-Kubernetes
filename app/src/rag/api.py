@@ -81,8 +81,9 @@ def ask(request: AskRequest) -> dict:
     with LATENCY.labels("total").time():
         try:
             hits = retrieve(request)
+            documents = retrieval.documents(qdrant, request.subject)
             with LATENCY.labels("llm").time():
-                text, usage = llm.answer(request.question, [h.payload for h in hits], history)
+                text, usage = llm.answer(request.question, [h.payload for h in hits], history, documents)
         except Exception:
             ERRORS.inc()
             raise
@@ -99,9 +100,10 @@ def ask_stream(request: AskRequest) -> StreamingResponse:
         start = time.perf_counter()
         try:
             hits = retrieve(request)
+            documents = retrieval.documents(qdrant, request.subject)
             yield json.dumps({"type": "sources", "sources": to_sources(hits)}) + "\n"
             with LATENCY.labels("llm").time():
-                for item in llm.stream(request.question, [h.payload for h in hits], history):
+                for item in llm.stream(request.question, [h.payload for h in hits], history, documents):
                     if isinstance(item, llm.Usage):
                         record_usage(item)
                         yield json.dumps({"type": "done", "usage": item._asdict()}) + "\n"

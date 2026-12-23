@@ -8,8 +8,9 @@ class Settings(BaseSettings):
     collection_alias: str = "materials"
 
     embed_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-    # Vacío desactiva la reordenación.
-    rerank_model: str = "BAAI/bge-reranker-v2-m3-int8"
+    # Reordenación opcional, p. ej. "BAAI/bge-reranker-v2-m3-int8". Desactivada: en CPU tarda segundos y
+    # descartaba fragmentos buenos; el LLM elige mejor entre todos los candidatos.
+    rerank_model: str = ""
     # Fragmentos con puntuación del reranker por debajo se descartan (-3 ≈ 5 % de relevancia).
     rerank_min_score: float = -3.0
     embed_cache_dir: str | None = None
@@ -21,13 +22,13 @@ class Settings(BaseSettings):
     llm_api_key: str = "not-needed"
     llm_model: str = "mock"
     # Tope de tokens por respuesta (incluye el razonamiento del modelo): acota el coste de cada pregunta.
-    llm_max_tokens: int = 2048
+    llm_max_tokens: int = 4096
 
     # Si está vacía no se exige clave (solo para desarrollo local).
     api_key: str = ""
-    candidates: int = 10  # fragmentos que pasan de la búsqueda híbrida al reranker
+    candidates: int = 12  # fragmentos que devuelve la búsqueda híbrida
     rerank_max_chars: int = 400  # texto de cada candidato que ve el reranker
-    top_k: int = 5  # fragmentos que llegan al LLM
+    top_k: int = 12  # fragmentos que llegan al LLM
     max_history: int = 6  # mensajes previos de la conversación que se envían al LLM
 
     data_dir: str = "data"

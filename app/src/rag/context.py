@@ -16,9 +16,11 @@ KINDS = {
 
 
 def title(source: str) -> str:
-    """'mudevops05_act1 (1).docx' -> 'mudevops05 actividad 1'"""
+    """'mudevops05_act1 (1).docx' -> 'mudevops05 actividad 1'; 'Tema3_Redes.pdf' -> 'Tema 3 Redes'"""
     name = re.sub(r"\s*\(\d+\)$", "", Path(source).stem).replace("_", " ")
     name = re.sub(r"act(?:ividad)?[\s-]*0?(\d)(?!\d)", r" actividad \1", name, flags=re.IGNORECASE)
+    # "tema3" y "tema 3" son palabras distintas para BM25: se separan como las escribiría quien pregunta.
+    name = re.sub(r"\b(tema|clase|semana)[\s-]*0?(\d+)", r"\1 \2", name, flags=re.IGNORECASE)
     return " ".join(name.split())
 
 
