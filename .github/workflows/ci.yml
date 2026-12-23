@@ -103,9 +103,9 @@ jobs:
       # El commit hecho con GITHUB_TOKEN no vuelve a lanzar el CI.
       - name: Actualizar la etiqueta desplegada
         run: |
+          git pull origin main  # antes de editar: otra ejecución puede haber cambiado la etiqueta
           sed -i "s/^  tag: .*/  tag: ${GITHUB_SHA}/" gitops/rag/values.yaml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "deploy: imágenes ${GITHUB_SHA::7}"
-          git pull --rebase origin main
           git push origin HEAD:main
