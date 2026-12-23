@@ -36,6 +36,7 @@ Variables de entorno de la API y la ingesta:
 | `API_KEY` | vacío = sin autenticación (solo local) | Clave que exige la API |
 | `EMBED_MODEL` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | Modelo de embeddings |
 | `RERANK_MODEL` / `RERANK_MIN_SCORE` | `BAAI/bge-reranker-v2-m3-int8` / `-3` | Reordenación (vacío = sin ella) y umbral de relevancia |
+| `LLM_MAX_TOKENS` | `2048` | Tope de tokens por respuesta: acota el coste |
 | `CANDIDATES` / `RERANK_MAX_CHARS` / `TOP_K` / `MAX_HISTORY` | `10` / `400` / `5` / `6` | Ajustes de la búsqueda y del historial |
 | `NER_MODEL` | `es_core_news_md` | Detección de nombres (vacío = desactivada) |
 | `NAMES_FILE` | — | Fichero con nombres concretos a anonimizar |

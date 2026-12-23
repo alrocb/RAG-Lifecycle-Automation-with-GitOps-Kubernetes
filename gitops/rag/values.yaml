@@ -4,3 +4,9 @@
 images:
   # Lo actualiza el CI tras publicar las imágenes de cada commit.
   tag: c278ae48b0b644be4f4bbbfa5bc208f72410a6b6
+
+# LLM real. El simulado sigue desplegado: para las pruebas de carga basta con quitar
+# baseUrl y model, y vuelven los valores por defecto del chart.
+llm:
+  baseUrl: https://api.anthropic.com/v1/
+  model: claude-haiku-5-5

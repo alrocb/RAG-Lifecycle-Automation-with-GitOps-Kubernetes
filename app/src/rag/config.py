@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     llm_base_url: str = "http://localhost:8001/v1"
     llm_api_key: str = "not-needed"
     llm_model: str = "mock"
+    # Tope de tokens por respuesta (incluye el razonamiento del modelo): acota el coste de cada pregunta.
+    llm_max_tokens: int = 2048
 
     # Si está vacía no se exige clave (solo para desarrollo local).
     api_key: str = ""

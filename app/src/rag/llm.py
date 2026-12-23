@@ -33,7 +33,9 @@ def build_messages(question: str, fragments: list[dict], history: list[dict]) ->
 
 def answer(question: str, fragments: list[dict], history: list[dict]) -> tuple[str, Usage]:
     response = client.chat.completions.create(
-        model=settings.llm_model, messages=build_messages(question, fragments, history)
+        model=settings.llm_model,
+        messages=build_messages(question, fragments, history),
+        max_completion_tokens=settings.llm_max_tokens,
     )
     usage = response.usage
     return response.choices[0].message.content, Usage(usage.prompt_tokens, usage.completion_tokens)
@@ -44,6 +46,7 @@ def stream(question: str, fragments: list[dict], history: list[dict]) -> Iterato
     chunks = client.chat.completions.create(
         model=settings.llm_model,
         messages=build_messages(question, fragments, history),
+        max_completion_tokens=settings.llm_max_tokens,
         stream=True,
         stream_options={"include_usage": True},
     )
