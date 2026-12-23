@@ -3,4 +3,4 @@
 
 images:
   # Lo actualiza el CI tras publicar las imágenes de cada commit.
-  tag: 0065f9ba4f58c17f7bf1cc67142b0cabd6bb9a7d
+  tag: c278ae48b0b644be4f4bbbfa5bc208f72410a6b6
