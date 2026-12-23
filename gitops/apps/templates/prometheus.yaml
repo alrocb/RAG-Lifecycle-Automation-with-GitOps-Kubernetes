@@ -1,0 +1,71 @@
+# Métricas: Prometheus, más node-exporter (la máquina) y kube-state-metrics (objetos de Kubernetes).
+# Descubre solo los pods con la anotación prometheus.io/scrape: API, Qdrant, Argo CD y Traefik.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prometheus
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: prometheus
+    targetRevision: 31.0.2
+    helm:
+      valuesObject:
+        # Sin alertas ni métricas empujadas: no se usan y ahorran memoria.
+        alertmanager:
+          enabled: false
+        prometheus-pushgateway:
+          enabled: false
+        server:
+          # Más fino que el minuto por defecto: los escenarios de la evaluación duran pocos minutos.
+          global:
+            scrape_interval: 15s
+            evaluation_interval: 15s
+          retention: 7d
+          persistentVolume:
+            size: 5Gi
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 768Mi
+        # En k3s estos trabajos exponen las métricas internas de todo el plano de control: miles de
+        # series que no se usan. CPU y memoria de los contenedores vienen de cAdvisor, que sí se queda.
+        scrapeConfigs:
+          kubernetes-api-servers:
+            enabled: false
+          kubernetes-nodes:
+            enabled: false
+          kubernetes-services:
+            enabled: false
+          prometheus-pushgateway:
+            enabled: false
+        kube-state-metrics:
+          collectors: [cronjobs, daemonsets, deployments, jobs, nodes, pods, statefulsets]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+        prometheus-node-exporter:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

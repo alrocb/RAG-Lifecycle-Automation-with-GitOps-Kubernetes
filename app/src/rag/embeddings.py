@@ -8,6 +8,9 @@ from qdrant_client.models import SparseVector
 
 from rag.config import settings
 
+# Con el lote por defecto (256), la ingesta llegaba a ~3 GiB; con 32 baja a ~1,1 GiB y tarda lo mismo.
+BATCH_SIZE = 32
+
 
 @lru_cache
 def _dense() -> TextEmbedding:
@@ -25,7 +28,7 @@ def _reranker() -> TextCrossEncoder:
 
 
 def embed(texts: list[str]) -> list[list[float]]:
-    return [vector.tolist() for vector in _dense().embed(texts)]
+    return [vector.tolist() for vector in _dense().embed(texts, batch_size=BATCH_SIZE)]
 
 
 def embed_sparse(texts: list[str], query: bool = False) -> list[SparseVector]:

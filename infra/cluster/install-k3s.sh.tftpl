@@ -50,8 +50,14 @@ spec:
       enabled: false
     notifications:
       enabled: false
+    # Este chart no tiene "enabled" para ApplicationSet: se desactiva con cero réplicas.
     applicationSet:
-      enabled: false
+      replicas: 0
+    # Métricas del estado de las aplicaciones (sincronización y salud) para Prometheus.
+    controller:
+      podAnnotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8082"
 EOF
 
 # 3. Aplicación raíz (app of apps): Argo CD sincroniza a partir de aquí todo gitops/apps.
@@ -75,6 +81,7 @@ spec:
     helm:
       valuesObject:
         host: ${app_host}
+        grafanaHost: ${grafana_host}
         materialsBucket: ${materials_bucket}
         awsRegion: ${region}
         repoURL: ${repo_url}

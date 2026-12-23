@@ -46,7 +46,9 @@ jobs:
       - run: helm lint charts/rag -f gitops/rag/values.yaml --set host=rag.example.sslip.io
       - run: helm template rag charts/rag -f gitops/rag/values.yaml --set host=rag.example.sslip.io > /dev/null
       - run: helm lint gitops/apps --set host=rag.example.sslip.io
-      - run: helm template apps gitops/apps --set host=rag.example.sslip.io > /dev/null
+      - run: helm template apps gitops/apps --set host=rag.example.sslip.io --set grafanaHost=grafana.example.sslip.io > /dev/null
+      - run: helm lint gitops/monitoring
+      - run: helm template monitoring gitops/monitoring > /dev/null
 
   # Solo se publican imágenes nuevas si cambia el código de las aplicaciones.
   changes:

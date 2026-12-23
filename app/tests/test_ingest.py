@@ -1,3 +1,4 @@
+import time
 from pathlib import Path
 
 import pytest
@@ -122,9 +123,11 @@ def test_reindex_moves_alias_and_keeps_previous(fake_models):
     payloads = indexer.load_documents(DATA, names=[])
 
     first = indexer.reindex(client, payloads, "materials")
+    time.sleep(0.02)  # el nombre lleva la hora, y el reloj de Windows avanza a saltos de ~15 ms
     second = indexer.reindex(client, payloads, "materials")
     assert indexer.current_collection(client, "materials") == second
 
+    time.sleep(0.02)
     third = indexer.reindex(client, payloads, "materials")
     collections = {c.name for c in client.get_collections().collections}
     assert collections == {second, third}  # la primera se ha borrado

@@ -1,0 +1,7 @@
+# Un único ConfigMap con todos los paneles de dashboards/. Grafana los relee solo si cambian.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+data:
+  {{- (.Files.Glob "dashboards/*.json").AsConfig | nindent 2 }}

@@ -3,6 +3,8 @@
 
 # Nombre público de la aplicación, rag.<ip con guiones>.sslip.io.
 host: ""
+# Nombre público de Grafana, grafana.<ip con guiones>.sslip.io.
+grafanaHost: ""
 # Bucket S3 privado con los materiales (rag-tfm-materials-<cuenta>) y su región.
 materialsBucket: ""
 awsRegion: us-east-1

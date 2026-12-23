@@ -142,6 +142,7 @@ resource "aws_instance" "node" {
     argocd_chart_version = var.argocd_chart_version
     argocd_host          = "argocd.${local.ip_dashes}.sslip.io"
     app_host             = "rag.${local.ip_dashes}.sslip.io"
+    grafana_host         = "grafana.${local.ip_dashes}.sslip.io"
     materials_bucket     = local.materials_bucket
     repo_url             = var.repo_url
     git_revision         = var.git_revision

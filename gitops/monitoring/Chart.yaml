@@ -1,0 +1,6 @@
+# Lo propio de la observabilidad: los paneles de Grafana y su contraseña cifrada.
+apiVersion: v2
+name: monitoring
+description: Paneles y contraseña de Grafana
+type: application
+version: 0.1.0

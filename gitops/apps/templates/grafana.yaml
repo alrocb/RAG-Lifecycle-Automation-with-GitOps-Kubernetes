@@ -1,0 +1,96 @@
+# Paneles. Fuentes de datos, paneles y contraseña salen de Git: no guarda nada propio, así que un
+# clúster nuevo queda igual sin configurar nada a mano.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: grafana
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  sources:
+    - repoURL: https://grafana-community.github.io/helm-charts
+      chart: grafana
+      targetRevision: 14.7.1
+      helm:
+        valuesObject:
+          admin:
+            existingSecret: grafana-admin
+          ingress:
+            enabled: true
+            ingressClassName: traefik
+            annotations:
+              cert-manager.io/cluster-issuer: letsencrypt
+            hosts:
+              - {{ .Values.grafanaHost | quote }}
+            tls:
+              - secretName: grafana-tls
+                hosts:
+                  - {{ .Values.grafanaHost | quote }}
+          grafana.ini:
+            server:
+              root_url: https://{{ .Values.grafanaHost }}
+            analytics:
+              reporting_enabled: false
+              check_for_updates: false
+              check_for_plugin_updates: false
+            # No descarga de internet los complementos opcionales al arrancar.
+            plugins:
+              preinstall_disabled: true
+            dashboards:
+              default_home_dashboard_path: /var/lib/grafana/dashboards/default/rag.json
+          datasources:
+            datasources.yaml:
+              apiVersion: 1
+              datasources:
+                - name: Prometheus
+                  uid: prometheus
+                  type: prometheus
+                  url: http://prometheus-server.monitoring.svc
+                  isDefault: true
+                  jsonData:
+                    timeInterval: 15s
+                - name: Loki
+                  uid: loki
+                  type: loki
+                  url: http://loki.monitoring.svc:3100
+          dashboardProviders:
+            dashboardproviders.yaml:
+              apiVersion: 1
+              providers:
+                - name: default
+                  type: file
+                  allowUiUpdates: false
+                  options:
+                    path: /var/lib/grafana/dashboards/default
+          # ConfigMap que genera gitops/monitoring con los JSON de dashboards/.
+          dashboardsConfigMaps:
+            default: grafana-dashboards
+          testFramework:
+            enabled: false
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+    - repoURL: {{ .Values.repoURL }}
+      targetRevision: {{ .Values.revision }}
+      path: gitops/monitoring
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
+    # El CRD de Sealed Secrets puede no existir aún en la primera sincronización: se reintenta.
+    retry:
+      limit: 10
+      backoff:
+        duration: 30s
+        maxDuration: 5m

@@ -34,13 +34,14 @@ ingest:
   schedule: "0 4 * * *"
   suspend: false
   # Mismos modelos que la API más spaCy; en CPU, la ingesta es la carga más pesada del sistema.
-  # Pico medido en la t3.large: 2,95 GiB (20/11); 4 GiB deja margen sin agotar la máquina.
+  # Pico medido: 2,95 GiB con lotes de 256 (20/11, t3.large). Con lotes de 32 debería quedar muy por
+  # debajo; el límite protege a la observabilidad y a la API, que comparten la máquina.
   resources:
     requests:
       cpu: 500m
       memory: 1Gi
     limits:
-      memory: 4Gi
+      memory: 3Gi
 
 api:
   # Fragmentos que se reordenan por pregunta (en local, 10). En las 2 vCPU de la t3.large,
