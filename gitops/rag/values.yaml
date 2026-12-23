@@ -3,7 +3,7 @@
 
 images:
   # Lo actualiza el CI tras publicar las imágenes de cada commit.
-  tag: 63b4a1956c6e3a163f9d70a111492480d32814e0
+  tag: b30e9c1a9dacd85cd60c06d89b09bd80f490292a
 
 # LLM real. El simulado sigue desplegado: para las pruebas de carga basta con quitar
 # baseUrl y model, y vuelven los valores por defecto del chart.
