@@ -69,6 +69,11 @@ def test_anonymize_removes_voice_tags_and_names():
     assert anonymize(text, ["Luis"]) == "Hola, como dijo [PERSONA] en el foro"
 
 
+def test_anonymize_hides_long_names_of_the_list_completely():
+    name = "Juan Luis Gómez Soto"
+    assert anonymize(f"Autor: {name}", [name]) == "Autor: [PERSONA]"
+
+
 def test_anonymize_replaces_capitalized_given_names_without_spacy():
     # Sin spaCy (desactivado en los tests) sigue sustituyendo nombres de pila en mayúscula,
     # pero no a mitad de palabra ni en minúscula.

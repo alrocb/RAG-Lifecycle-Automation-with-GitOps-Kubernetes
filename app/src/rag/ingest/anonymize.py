@@ -73,13 +73,13 @@ def load_names(path: str | None) -> list[str]:
 
 def anonymize(text: str, names: list[str]) -> str:
     text = EMAIL.sub("[CORREO]", VOICE_TAG.sub("", text))
+    if names:  # antes que las demás capas, que podrían ocultar solo una parte del nombre
+        # Los nombres más largos primero para que "Ana López" gane a "Ana".
+        alternatives = "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
+        text = re.sub(rf"\b(?:{alternatives})\b", PLACEHOLDER, text, flags=re.IGNORECASE)
     if settings.ner_model:
         people = [e for e in _nlp()(text).ents if e.label_ == "PER" and is_person(e.text)]
         for entity in reversed(people):  # de atrás adelante para no desplazar las posiciones
             text = text[: entity.start_char] + PLACEHOLDER + text[entity.end_char :]
     text = CAPITALIZED.sub(_replace_name_and_surnames, text)
-    if names:
-        # Los nombres más largos primero para que "Ana López" gane a "Ana".
-        alternatives = "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
-        text = re.sub(rf"\b(?:{alternatives})\b", PLACEHOLDER, text, flags=re.IGNORECASE)
     return text
